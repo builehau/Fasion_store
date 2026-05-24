@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh Toán | H-Menswear</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --gold: #C5A059; --black: #111111; --white: #FFFFFF; --smoke: #F9F9F9; --border: #EAEAEA; --gray: #777777;}
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Montserrat', sans-serif; background: var(--smoke); color: var(--black); }
+        a { text-decoration: none; color: inherit; }
+        
+        header { background: var(--white); padding: 20px 5%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+        .logo { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: bold; letter-spacing: 2px; }
+
+        .checkout-wrapper { max-width: 1200px; margin: 40px auto 80px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 50px; padding: 0 5%; }
+        
+        /* FORM BÊN TRÁI */
+        .checkout-form { background: var(--white); padding: 40px; border-radius: 4px; box-shadow: 0 5px 20px rgba(0,0,0,0.02); }
+        .section-title { font-family: 'Playfair Display', serif; font-size: 20px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 25px; border-bottom: 1px solid var(--border); padding-bottom: 15px; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 11px; font-weight: 700; color: var(--gray); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+        .form-group input { width: 100%; padding: 15px; border: 1px solid var(--border); border-radius: 2px; font-family: 'Montserrat', sans-serif; font-size: 14px; outline: none; transition: 0.3s; }
+        .form-group input:focus { border-color: var(--gold); }
+        .readonly-input { background: var(--smoke); color: var(--gray); cursor: not-allowed; }
+
+        /* PAYMENT METHOD */
+        .payment-methods { display: flex; flex-direction: column; gap: 15px; margin-top: 20px; }
+        .payment-option { border: 1px solid var(--border); padding: 18px 20px; border-radius: 2px; display: flex; align-items: center; gap: 15px; cursor: pointer; transition: 0.3s; }
+        .payment-option:hover { border-color: var(--gold); }
+        .payment-option input[type="radio"] { width: 18px; height: 18px; accent-color: var(--gold); cursor: pointer; }
+        .payment-option span { font-weight: 600; font-size: 14px; }
+        .payment-desc { font-size: 12px; color: var(--gray); margin-left: 33px; margin-top: 5px; display: none; line-height: 1.6;}
+        
+        /* ORDER SUMMARY BÊN PHẢI */
+        .order-summary { background: var(--white); padding: 40px; border-radius: 4px; border: 1px solid var(--border); position: sticky; top: 20px; }
+        .item-list { margin-bottom: 30px; max-height: 400px; overflow-y: auto; padding-right: 10px;}
+        .order-item { display: flex; gap: 20px; align-items: center; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--smoke); }
+        .order-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .item-img { width: 80px; height: 100px; object-fit: cover; border-radius: 2px; border: 1px solid var(--border); }
+        .item-info { flex: 1; }
+        .item-info h4 { font-size: 13px; font-weight: 700; margin-bottom: 6px; text-transform: uppercase; }
+        .item-info p { font-size: 12px; color: var(--gray); margin-bottom: 4px; }
+        .item-price { font-weight: 700; font-size: 14px; color: var(--gold); }
+
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 14px; color: var(--gray); }
+        .summary-total { display: flex; justify-content: space-between; margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--black); font-size: 18px; font-weight: 700; color: var(--black); }
+        
+        .btn-confirm { display: block; width: 100%; background: var(--black); color: var(--white); padding: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; font-size: 13px; margin-top: 35px; border: none; cursor: pointer; transition: 0.3s; border-radius: 2px; }
+        .btn-confirm:hover { background: var(--gold); }
+
+        @media (max-width: 900px) { .checkout-wrapper { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <a href="/home" class="logo">H-MENSWEAR</a>
+        <a href="/cart" style="font-size:12px; font-weight:700; text-transform:uppercase; color: var(--black); text-decoration: none;"><i class="fa-solid fa-arrow-left" style="margin-right: 5px;"></i> Quay lại giỏ hàng</a>
+    </header>
+
+    <div class="checkout-wrapper">
+        <div class="checkout-form">
+            <h2 class="section-title">Thông Tin Giao Hàng</h2>
+            <div class="form-group">
+                <label>Họ và Tên</label>
+                <input type="text" class="readonly-input" value="{{ customer.ten_kh }}" readonly>
+            </div>
+            <div class="form-group">
+                <label>Số Điện Thoại</label>
+                <input type="text" class="readonly-input" value="{{ customer.sdt }}" readonly>
+            </div>
+            <div class="form-group">
+                <label>Địa Chỉ Giao Hàng (Có thể sửa để giao đến nơi khác)</label>
+                <input type="text" id="shipping_address" value="{{ customer.dia_chi }}" required placeholder="Nhập địa chỉ nhận hàng chi tiết...">
+            </div>
+
+            <h2 class="section-title" style="margin-top: 50px;">Phương Thức Thanh Toán</h2>
+            <div class="payment-methods">
+                <label class="payment-option">
+                    <input type="radio" name="payment_method" value="COD" checked onclick="toggleDesc()">
+                    <span>Thanh toán khi nhận hàng (COD)</span>
+                </label>
+                <p id="desc-cod" class="payment-desc" style="display: block;">Bạn sẽ thanh toán bằng tiền mặt cho nhân viên giao hàng khi nhận được sản phẩm.</p>
+                
+                <label class="payment-option">
+                    <input type="radio" name="payment_method" value="Chuyển khoản" onclick="toggleDesc()">
+                    <span>Chuyển khoản ngân hàng</span>
+                </label>
+                <p id="desc-bank" class="payment-desc">Vui lòng chuyển khoản vào STK: <strong>190365782910</strong> (Techcombank) với nội dung: <strong>Thanh toan don hang - SĐT của bạn</strong>.</p>
+            </div>
+        </div>
+
+        <div class="order-summary">
+            <h2 class="section-title">Tóm Tắt Đơn Hàng</h2>
+            
+            <div class="item-list">
+                {% for item in items %}
+                <div class="order-item">
+                    <img src="{{ item.hinh_anh }}" class="item-img" alt="Sản phẩm">
+                    <div class="item-info">
+                        <h4>{{ item.ten_sp }}</h4>
+                        <p>Màu sắc: <strong style="color:var(--black)">{{ item.mau_sac if item.mau_sac else 'Mặc định' }}</strong></p>
+                        <p>Kích thước: <strong style="color:var(--black)">{{ item.size }}</strong> | SL: <strong>{{ item.so_luong }}</strong></p>
+                    </div>
+                    <div class="item-price">{{ "{:,.0f}".format(item.gia_ban * item.so_luong) }}đ</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div style="background: var(--smoke); padding: 15px; border-radius: 4px; border: 1px dashed #ccc; margin-bottom: 25px;">
+                <label style="display: block; font-size: 11px; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px; color: var(--gray);">MÃ ƯU ĐÃI</label>
+                <div style="display: flex; border: 1px solid #ddd; background: var(--white); border-radius: 2px; overflow: hidden; transition: 0.3s;" onfocuswithin="this.style.borderColor='var(--gold)'">
+                    <input type="text" id="voucherCode" placeholder="NHẬP MÃ TẠI ĐÂY..." style="flex: 1; padding: 10px 12px; border: none; outline: none; font-size: 12px; font-weight: 600; text-transform: uppercase;">
+                    <button type="button" onclick="applyVoucher()" style="background: var(--black); color: var(--white); border: none; padding: 0 15px; font-size: 11px; font-weight: 700; cursor: pointer; transition: 0.3s;">ÁP DỤNG</button>
+                </div>
+                <p id="voucherMessage" style="font-size: 11px; margin-top: 8px; font-weight: 600; min-height: 15px;"></p>
+            </div>
+
+            <div class="summary-row">
+                <span>Tạm tính</span>
+                <span id="subTotalText" data-value="{{ cart.tong_tien }}">{{ "{:,.0f}".format(cart.tong_tien) }} VNĐ</span>
+            </div>
+
+            <div class="summary-row" id="discountRow" style="display: none; color: var(--danger); font-weight: 600;">
+                <span>Giảm giá voucher</span>
+                <span id="discountText">-0 VNĐ</span>
+            </div>
+
+            <div class="summary-row">
+                <span>Phí vận chuyển</span>
+                <span style="color: #27ae60; font-weight: 600;">Miễn phí</span>
+            </div>
+            
+            <div class="summary-total">
+                <span>Tổng Cộng</span>
+                <span id="finalTotalText" style="color: var(--gold);">{{ "{:,.0f}".format(cart.tong_tien) }} VNĐ</span>
+            </div>
+
+            <input type="hidden" id="appliedVoucherInput" value="">
+            <input type="hidden" id="discountAmountInput" value="0">
+
+            <button class="btn-confirm" onclick="processCheckout()">HOÀN TẤT ĐẶT HÀNG</button>
+        </div>
+    </div>
+
+    <script>
+        function toggleDesc() {
+            const isCOD = document.querySelector('input[name="payment_method"]:checked').value === 'COD';
+            document.getElementById('desc-cod').style.display = isCOD ? 'block' : 'none';
+            document.getElementById('desc-bank').style.display = isCOD ? 'none' : 'block';
+        }
+
+        // LÔ-GIC XỬ LÝ VOUCHER
+        function applyVoucher() {
+            const code = document.getElementById('voucherCode').value.trim().toUpperCase();
+            const subTotalEl = document.getElementById('subTotalText');
+            const tongTienHienTai = parseInt(subTotalEl.getAttribute('data-value')) || 0; 
+            const msgEl = document.getElementById('voucherMessage');
+            const discRow = document.getElementById('discountRow');
+
+            if(!code) {
+                msgEl.innerText = "(!) Vui lòng nhập mã giảm giá";
+                msgEl.style.color = "var(--danger)";
+                return;
+            }
+
+            fetch('/api/apply-voucher', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ code: code, total: tongTienHienTai })
+            })
+            .then(res => res.json())
+            .then(data => {
+                msgEl.innerText = data.message;
+                if(data.status === 'success') {
+                    msgEl.style.color = "#27ae60"; // Màu xanh lá
+                    discRow.style.display = "flex";
+                    
+                    const discount = data.discount;
+                    const finalTotal = tongTienHienTai - discount;
+                    
+                    document.getElementById('discountText').innerText = "-" + discount.toLocaleString('vi-VN') + " VNĐ";
+                    document.getElementById('finalTotalText').innerText = finalTotal.toLocaleString('vi-VN') + " VNĐ";
+                    
+                    // Ghi vào thẻ ẩn để Submit xuống CSDL
+                    document.getElementById('appliedVoucherInput').value = code;
+                    document.getElementById('discountAmountInput').value = discount;
+                } else {
+                    msgEl.style.color = "var(--danger)"; // Màu đỏ
+                    discRow.style.display = "none";
+                    document.getElementById('finalTotalText').innerText = tongTienHienTai.toLocaleString('vi-VN') + " VNĐ";
+                    
+                    document.getElementById('appliedVoucherInput').value = "";
+                    document.getElementById('discountAmountInput').value = "0";
+                }
+            })
+            .catch(err => alert("Lỗi kết nối máy chủ!"));
+        }
+
+        // XỬ LÝ HOÀN TẤT ĐẶT HÀNG
+        function processCheckout() {
+            const address = document.getElementById('shipping_address').value;
+            const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+
+            // Lấy thêm 2 dữ liệu Voucher
+            const appliedVoucher = document.getElementById('appliedVoucherInput').value;
+            const discountAmount = document.getElementById('discountAmountInput').value;
+
+            if(address.trim() === '') {
+                alert("Vui lòng nhập địa chỉ giao hàng!");
+                document.getElementById('shipping_address').focus();
+                return;
+            }
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const isBuyNow = urlParams.get('buy_now') === 'true';
+            
+            let buyNowData = null;
+            if (isBuyNow) {
+                buyNowData = {
+                    product_id: urlParams.get('product_id'),
+                    size: urlParams.get('size'),
+                    so_luong: urlParams.get('qty')
+                };
+            }
+
+            const btn = document.querySelector('.btn-confirm');
+            btn.innerText = "ĐANG XỬ LÝ...";
+            btn.style.pointerEvents = "none";
+
+            fetch('/api/checkout/process', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    address: address, 
+                    payment_method: paymentMethod,
+                    is_buy_now: isBuyNow,
+                    buy_now_data: buyNowData,
+                    applied_voucher: appliedVoucher,      // Gửi Mã Voucher
+                    discount_amount: discountAmount       // Gửi Số tiền trừ
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    alert("🎉 Đặt hàng thành công! Cảm ơn bạn đã mua sắm tại H-Menswear.");
+                    window.location.href = '/profile'; 
+                } else {
+                    alert("Lỗi: " + data.message);
+                    btn.innerText = "HOÀN TẤT ĐẶT HÀNG";
+                    btn.style.pointerEvents = "auto";
+                }
+            })
+            .catch(err => {
+                console.error("Lỗi:", err);
+                alert("Đã xảy ra lỗi, vui lòng thử lại sau.");
+                btn.innerText = "HOÀN TẤT ĐẶT HÀNG";
+                btn.style.pointerEvents = "auto";
+            });
+        }
+    </script>
+</body>
+</html>
